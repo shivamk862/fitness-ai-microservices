@@ -1,0 +1,86 @@
+\spring:
+  ai:
+    # Optional explicit enablement (defaults are vertexai)
+    model:
+      chat: vertexai       # enable VertexAI chat auto-config
+      embedding:
+        text: vertexai     # enable VertexAI text embeddings
+
+    vertex:
+      ai:
+        # Gemini Chat (note the gemini prefix)
+        gemini:
+          project-id: eternal-channel-470314-r1   # required
+          location: us-central1                   # required
+          chat:
+            options:
+              model: gemini-2.0-flash             # current default example
+              temperature: 0.5                    # example option
+
+        # Text Embeddings (note the embedding prefix)
+        embedding:
+          project-id: eternal-channel-470314-r1   # required
+          location: us-central1                   # required
+          text:
+            options:
+              model: text-embedding-004           # Vertex AI text embedding model
+              # dimensions: 3072                  # set only if overriding default size
+
+    # Vector store (pgvector)
+    vectorstore:
+      pgvector:
+        initialize-schema: true                   # create extension/table/index on startup
+        schema-name: public                       # target schema
+        vector-table-name: vector_store           # table name
+        distance-type: COSINE_DISTANCE            # cosine distance for embeddings
+        index-type: HNSW                          # index type
+        dimensions: 768                           # must match embedding size used
+
+  # JDBC datasource
+  datasource:
+    url: jdbc:postgresql://localhost:5432/fitness_db
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/fitness-recommendation
+      database: fitness-recommendation
+
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+
+server:
+  port: 8083
+
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    hostname: localhost
+    instance-id: ${spring.application.name}:${server.port}
+
+rabbitmq:
+  exchange:
+    name: fitness.exchange
+  queue:
+    name: activity.queue
+  routing:
+    key: activity.tracking
+
+logging:
+  level:
+    org.springframework.ai: DEBUG
+    org.springframework.jdbc.core: DEBUG
